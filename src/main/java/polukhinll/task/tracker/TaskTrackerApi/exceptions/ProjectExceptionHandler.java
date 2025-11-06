@@ -1,0 +1,20 @@
+package polukhinll.task.tracker.TaskTrackerApi.exceptions;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+
+@ControllerAdvice
+public class ProjectExceptionHandler {
+
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<ProjectErrorResponse> handleException(BadRequestException ex) {
+        ProjectErrorResponse projectErrorResponse = new ProjectErrorResponse(
+                ex.getMessage(),
+                System.currentTimeMillis()
+        );
+
+        return new ResponseEntity<>(projectErrorResponse, HttpStatus.BAD_REQUEST);
+    }
+}
