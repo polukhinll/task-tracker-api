@@ -6,11 +6,11 @@ import polukhinll.task.tracker.TaskTrackerApi.dto.TaskStateDto;
 import polukhinll.task.tracker.TaskTrackerApi.entities.TaskStateEntity;
 
 @Component
-public class TaskStateFactory {
+public class TaskStateDtoFactory {
 
     private final ModelMapper modelMapper;
 
-    public TaskStateFactory(ModelMapper modelMapper) {
+    public TaskStateDtoFactory(ModelMapper modelMapper) {
         this.modelMapper = modelMapper;
     }
 

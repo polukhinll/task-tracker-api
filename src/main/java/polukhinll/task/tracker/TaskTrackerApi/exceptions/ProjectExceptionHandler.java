@@ -17,4 +17,14 @@ public class ProjectExceptionHandler {
 
         return new ResponseEntity<>(projectErrorResponse, HttpStatus.BAD_REQUEST);
     }
+
+    @ExceptionHandler(ProjectNotFoundException.class)
+    public ResponseEntity<ProjectErrorResponse> handleException(ProjectNotFoundException ex) {
+        ProjectErrorResponse projectErrorResponse = new ProjectErrorResponse(
+                ex.getMessage(),
+                System.currentTimeMillis()
+        );
+
+        return new ResponseEntity<>(projectErrorResponse, HttpStatus.NOT_FOUND);
+    }
 }
