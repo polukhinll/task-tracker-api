@@ -15,7 +15,7 @@ public class ProjectExceptionHandler {
                 System.currentTimeMillis()
         );
 
-        return new ResponseEntity<>(projectErrorResponse, HttpStatus.BAD_REQUEST);
+
     }
 
     @ExceptionHandler(ProjectNotFoundException.class)
