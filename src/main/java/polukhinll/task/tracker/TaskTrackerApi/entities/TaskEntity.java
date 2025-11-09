@@ -20,10 +20,13 @@ public class TaskEntity {
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     Long id;
 
-    @Column(unique = true)
     String name;
 
     String description;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "task_state_id", referencedColumnName = "id")
+    TaskStateEntity taskState;
 
     @Builder.Default
     Instant createdAt = Instant.now();

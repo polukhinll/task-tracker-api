@@ -1,4 +1,4 @@
-package polukhinll.task.tracker.TaskTrackerApi.exceptions;
+package polukhinll.task.tracker.TaskTrackerApi.exceptions.task_state;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -10,7 +10,7 @@ import lombok.experimental.FieldDefaults;
 @NoArgsConstructor
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class ProjectErrorResponse {
-    String message;
-    Long TimeStamp;
+public class TaskStateErrorResponse {
+    private String message;
+    private Long timeStamp;
 }

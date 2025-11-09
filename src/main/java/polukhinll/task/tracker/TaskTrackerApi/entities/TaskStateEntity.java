@@ -3,6 +3,7 @@ package polukhinll.task.tracker.TaskTrackerApi.entities;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.Fetch;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -24,7 +25,14 @@ public class TaskStateEntity {
 
     String name;
 
-    Long ordinal;
+    @ManyToOne(fetch = FetchType.LAZY)
+    ProjectEntity project;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    TaskStateEntity leftTaskState;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    TaskStateEntity rightTaskState;
 
     @Builder.Default
     Instant createdAt = Instant.now();

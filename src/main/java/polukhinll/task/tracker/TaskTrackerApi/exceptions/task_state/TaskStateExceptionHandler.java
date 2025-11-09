@@ -1,9 +1,10 @@
-package polukhinll.task.tracker.TaskTrackerApi.exceptions;
+package polukhinll.task.tracker.TaskTrackerApi.exceptions.task_state;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import polukhinll.task.tracker.TaskTrackerApi.exceptions.BadRequestException;
 
 
 @ControllerAdvice

@@ -1,9 +1,10 @@
-package polukhinll.task.tracker.TaskTrackerApi.exceptions;
+package polukhinll.task.tracker.TaskTrackerApi.exceptions.project;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import polukhinll.task.tracker.TaskTrackerApi.exceptions.BadRequestException;
 
 @ControllerAdvice
 public class ProjectExceptionHandler {
@@ -15,7 +16,7 @@ public class ProjectExceptionHandler {
                 System.currentTimeMillis()
         );
 
-
+        return new ResponseEntity<>(projectErrorResponse, HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(ProjectNotFoundException.class)

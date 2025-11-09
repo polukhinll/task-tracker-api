@@ -23,9 +23,6 @@ public class TaskStateDto {
     String name;
 
     @NonNull
-    Long ordinal;
-
-    @NonNull
     @JsonProperty("created_at")
     Instant createdAt = Instant.now();
 }

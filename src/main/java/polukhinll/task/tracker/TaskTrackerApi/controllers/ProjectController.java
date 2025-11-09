@@ -3,16 +3,12 @@ package polukhinll.task.tracker.TaskTrackerApi.controllers;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import polukhinll.task.tracker.TaskTrackerApi.dto.ProjectDto;
-import polukhinll.task.tracker.TaskTrackerApi.dto.TaskStateDto;
 import polukhinll.task.tracker.TaskTrackerApi.entities.ProjectEntity;
 import polukhinll.task.tracker.TaskTrackerApi.exceptions.BadRequestException;
-import polukhinll.task.tracker.TaskTrackerApi.exceptions.ProjectErrorResponse;
-import polukhinll.task.tracker.TaskTrackerApi.exceptions.ProjectNotFoundException;
 import polukhinll.task.tracker.TaskTrackerApi.factories.ProjectDtoFactory;
 import polukhinll.task.tracker.TaskTrackerApi.factories.TaskStateDtoFactory;
 import polukhinll.task.tracker.TaskTrackerApi.repositories.ProjectRepository;
@@ -26,7 +22,7 @@ import java.util.stream.Stream;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @RestController
 @Transactional
-@RequestMapping("/projects")
+@RequestMapping("api/projects")
 public class ProjectController {
 
     ProjectRepository projectRepository;
@@ -52,7 +48,7 @@ public class ProjectController {
                 .toList(); // оборачиваем в List и возвращаем
     }
 
-    @PostMapping("/create")
+    @PostMapping
     public ProjectDto createProject(@RequestParam String name) {
 
         projectRepository.findByName(name)
@@ -65,7 +61,7 @@ public class ProjectController {
         return projectDtoFactory.convertToProjectDto(entity);
     }
 
-    @PatchMapping("/edit/{project_id}")
+    @PatchMapping("/{project_id}")
     public ProjectDto editProject(@PathVariable("project_id") Long projectId,
                                   @RequestParam String name) {
         ProjectEntity project = projectService.getProjectOrThrow(projectId);
@@ -75,20 +71,11 @@ public class ProjectController {
         return projectDtoFactory.convertToProjectDto(project);
     }
 
-    @DeleteMapping("/delete/{project_id}")
-    public ResponseEntity<String> deleteProject(@PathVariable("project_id") Long projectId) {
+    @DeleteMapping("/{project_id}")
+    public ResponseEntity<Void> deleteProject(@PathVariable("project_id") Long projectId) {
         ProjectEntity project = projectService.getProjectOrThrow(projectId);
 
         projectRepository.delete(project);
-        return ResponseEntity.ok("project deleted successfully");
-    }
-
-    @GetMapping("/task-states/{project_id}")
-    public List<TaskStateDto> getTaskStates(@PathVariable("project_id") Long projectId) {
-        ProjectEntity project = projectService.getProjectOrThrow(projectId);
-        return project.getTaskStates()
-                .stream()
-                .map(taskStateDtoFactory::convertToTaskStateDto)
-                .toList();
+        return ResponseEntity.noContent().build();
     }
 }

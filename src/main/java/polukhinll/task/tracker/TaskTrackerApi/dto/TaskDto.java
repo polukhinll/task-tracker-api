@@ -20,10 +20,8 @@ public class TaskDto {
     @NonNull
     Long id;
 
-    @NonNull
     String name;
 
-    @NonNull
     String description;
 
     @NonNull

@@ -36,4 +36,5 @@ pom.xml.versionsBackup
 
 # Application
 application.properties
+application-kirill.properties
 application-dev.properties

@@ -4,6 +4,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.config.Task;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import polukhinll.task.tracker.TaskTrackerApi.dto.TaskDto;
@@ -18,12 +19,13 @@ import polukhinll.task.tracker.TaskTrackerApi.servicies.ProjectService;
 import polukhinll.task.tracker.TaskTrackerApi.servicies.TaskStateService;
 
 import java.util.List;
+import java.util.Optional;
 
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @RestController
 @Transactional
-@RequestMapping("/task-states")
+@RequestMapping("/api/projects/{project_id}/task-states")
 public class TaskStateController {
 
     TaskStateRepository taskStateRepository;
@@ -32,54 +34,81 @@ public class TaskStateController {
 
     TaskStateDtoFactory taskStateDtoFactory;
 
-    TaskDtoFactory taskDtoFactory;
-
     ProjectService projectService;
 
+    @GetMapping
+    public List<TaskStateDto> getTaskStates(@PathVariable("project_id") Long projectId) {
+        ProjectEntity project = projectService.getProjectOrThrow(projectId);
+        return project.getTaskStates()
+                .stream()
+                .map(taskStateDtoFactory::convertToTaskStateDto)
+                .toList();
+    }
 
-    @PostMapping("/create/{project_id}")
-    public TaskStateDto createTaskState(@PathVariable("project_id") Long projectId, @RequestParam("name") String name) {
+    @PostMapping
+    public TaskStateDto createTaskState(@PathVariable("project_id") Long projectId,
+                                        @RequestParam("name") String taskStateName) {
         ProjectEntity project = projectService.getProjectOrThrow(projectId);
 
-        if (!project.getTaskStates().stream().filter(taskState ->
-                taskState.getName().equals(name)).toList().isEmpty()) {
-            throw new BadRequestException(String.format("taskState %s already exist", name));
+        Optional<TaskStateEntity> optionalAnotherTaskState = taskStateService.createAnotherTaskState(project, taskStateName);
+
+        TaskStateEntity taskState = taskStateRepository.saveAndFlush(
+                TaskStateEntity.builder()
+                        .name(taskStateName)
+                        .project(project)
+                        .build()
+        );
+
+        optionalAnotherTaskState
+                .ifPresent(anotherTaskState -> {             // если нашелся, то связываем новый
+                                                                           // task state с последним
+                    taskState.setLeftTaskState(anotherTaskState);          // если не нашелся, то это
+                                                                           // первый task state
+                    anotherTaskState.setRightTaskState(taskState);
+
+                    taskStateRepository.saveAndFlush(anotherTaskState);
+                });
+
+        final TaskStateEntity savedTaskState = taskStateRepository.saveAndFlush(taskState);
+
+        return taskStateDtoFactory.convertToTaskStateDto(savedTaskState);
+    }
+
+    @PatchMapping("/{task_state_id}")
+    public TaskStateDto editTaskState(@PathVariable("project_id") Long projectId,
+                                      @PathVariable("task_state_id") Long taskStateId,
+                                      @RequestParam("name") String name) {
+        projectService.checkProjectOrThrow(projectId);
+        TaskStateEntity taskState = taskStateService.getTaskStateOrThrow(taskStateId);
+        taskState.setName(name);
+        taskStateRepository.save(taskState);
+        return taskStateDtoFactory.convertToTaskStateDto(taskState);
+    }
+
+    @DeleteMapping("/{task_state_id}")
+    public ResponseEntity<Void> deleteTaskState(@PathVariable("project_id") Long projectId,
+                                                  @PathVariable("task_state_id") Long taskStateId) {
+
+        projectService.checkProjectOrThrow(projectId);
+
+        TaskStateEntity taskState = taskStateService.getTaskStateOrThrow(taskStateId);
+
+        if (taskState.getRightTaskState() != null) {
+            TaskStateEntity leftTaskState = taskState.getLeftTaskState();
+            TaskStateEntity rightTaskState = taskState.getRightTaskState();
+            leftTaskState.setRightTaskState(taskState.getRightTaskState());
+            rightTaskState.setLeftTaskState(taskState.getLeftTaskState());
+            taskStateRepository.save(leftTaskState);
+            taskStateRepository.save(rightTaskState);
+        } else {
+            if (taskState.getLeftTaskState() != null) {
+                TaskStateEntity leftTaskState = taskState.getLeftTaskState();
+                leftTaskState.setRightTaskState(null);
+                taskStateRepository.save(leftTaskState);
+            }
         }
 
-        TaskStateEntity taskState = TaskStateEntity.builder()
-                .name(name)
-                .ordinal((long) (project.getTaskStates().size() + 1))
-                .build(); // что-то придумать с ordinal
-        taskStateRepository.save(taskState);
-        return taskStateDtoFactory.convertToTaskStateDto(taskState);
-    }
-
-    // меняю имя потом нужно ordinal
-    @PatchMapping("/edit/{task_state_id}")
-    public TaskStateDto editTaskState(@PathVariable("task_state_id") Long taskStateId,
-                                      @RequestParam("name") String name) {
-        // сменить не только на name, но и на ordinal
-        TaskStateEntity taskState = taskStateService.getTaskStateOrThrow(taskStateId);
-        taskStateService.edit(taskState, name);
-        taskStateRepository.save(taskState);
-        return taskStateDtoFactory.convertToTaskStateDto(taskState);
-    }
-
-    @DeleteMapping("/delete/{task_state_id}")
-    public ResponseEntity<String> deleteTaskState(@PathVariable("task_state_id") Long taskStateId) {
-        TaskStateEntity taskState = taskStateService.getTaskStateOrThrow(taskStateId);
-
         taskStateRepository.delete(taskState);
-        // передвигаем ordinal на -1
-        return ResponseEntity.ok("taskState delete successfully");
-    }
-
-    @GetMapping("/tasks/{task_state_id}")
-    public List<TaskDto> getTasks(@PathVariable("task_state_id") Long taskStateId) {
-        TaskStateEntity taskState = taskStateService.getTaskStateOrThrow(taskStateId);
-
-        // как возвратить список в порядке ordinal
-        return taskState.getTasks().stream()
-                .map(taskDtoFactory::convertToTaskDto).toList();
+        return ResponseEntity.noContent().build();
     }
 }
